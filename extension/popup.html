@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #f4f5fa; --card: #ffffff; --text: #1d2133; --muted: #6b7185; --line: #e4e6ef;
+    --indigo: #6366f1; --cyan: #06b6d4; --green: #10b981; --amber: #f59e0b; --red: #ef4444;
+    --blue: #3b82f6; --gray: #9ca3af; --track: #e7e9f2;
+    --grad: linear-gradient(135deg, var(--indigo), var(--cyan));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1120; --card: #171b2e; --text: #e7e9f3; --muted: #959bb2; --line: #262b42; --track: #262b42; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 320px; background: var(--bg); color: var(--text); font: 13px/1.35 system-ui, "Segoe UI", sans-serif; }
+  svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--grad); color: #fff; }
+  header img { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 2px 6px #0003; }
+  header .t { font-weight: 650; font-size: 14px; }
+  header .v { font-size: 11px; opacity: .85; }
+  header > div { flex: 1; }
+  #gear { background: #fff2; border: 0; border-radius: 8px; color: #fff; width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; }
+  #gear:hover { background: #fff4; }
+  #gear:focus-visible { outline: 2px solid #fff; }
+  #totals { margin-top: 6px; color: var(--muted); font-size: 11px; }
+
+  .whole { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; }
+  .whole .i { width: 14px; height: 14px; color: var(--indigo); }
+  .whole.done .i { color: var(--green); }
+  .whole button { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  .whole button:hover:not(:disabled) { border-color: var(--indigo); }
+  .whole button:disabled { opacity: .5; cursor: default; }
+  .whole span + button { margin-left: auto; }
+
+  main { padding: 10px; display: grid; gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+
+  .site { display: flex; align-items: center; gap: 8px; }
+  .site .i { color: var(--indigo); }
+  #site { flex: 1; font-weight: 600; word-break: break-all; }
+  #note { margin-top: 8px; color: var(--muted); font-size: 12px; display: flex; gap: 6px; }
+  #note .i { width: 14px; height: 14px; margin-top: 1px; color: var(--muted); }
+  #note.warn, #note.warn .i { color: var(--red); }
+  #note.ok .i { color: var(--green); }
+
+  .switch { position: relative; width: 40px; height: 22px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch span { position: absolute; inset: 0; border-radius: 11px; background: var(--track); cursor: pointer; transition: background .2s; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0004; transition: transform .2s; }
+  .switch input:checked + span { background: var(--green); }
+  .switch input:checked + span::after { transform: translateX(18px); }
+  .switch input:disabled + span { cursor: default; opacity: .7; }
+  .switch input:focus-visible + span { outline: 2px solid var(--indigo); outline-offset: 2px; }
+
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .name { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+  .pill.pulse::before { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  .speed { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; }
+  .speed b { font-size: 26px; font-weight: 700; letter-spacing: -.5px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .speed span { color: var(--muted); }
+  .sub { color: var(--muted); font-size: 11px; }
+  .spark { display: block; width: 100%; height: 44px; margin: 6px 0 4px; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 8px 9px; }
+  .tile .k { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+  .tile .k .i { width: 13px; height: 13px; color: var(--tc, var(--indigo)); }
+  .tile .val { font-size: 15px; font-weight: 650; margin-top: 3px; }
+  .tile .val small { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .bar { height: 5px; background: var(--track); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .bar div { height: 100%; border-radius: 3px; background: var(--tc, var(--indigo)); transition: width .4s; }
+  .conns { display: flex; gap: 3px; align-items: flex-end; height: 18px; margin-top: 5px; }
+  .conns div { flex: 1; min-height: 3px; border-radius: 2px; background: var(--blue); transition: height .4s; }
+  .conns div.free { background: var(--track); height: 3px; }
+
+  .play { display: flex; align-items: center; gap: 7px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+  .play .i { color: var(--indigo); }
+  .play .sub { margin-left: auto; }
+  .foot { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+  .foot span { display: inline-flex; align-items: center; gap: 4px; }
+  .foot .i { width: 12px; height: 12px; }
+  .foot .bad { color: var(--red); }
+  .err { margin-top: 8px; color: var(--red); font-size: 12px; display: flex; gap: 6px; }
+
+  .found { display: flex; gap: 8px; margin-top: 10px; font-size: 12px; }
+  .found .i { width: 15px; height: 15px; margin-top: 1px; color: var(--muted); }
+  .found.check .i { color: var(--green); }
+  .found.alert .i { color: var(--amber); }
+  .found .sub { word-break: break-all; }
+  .empty .sub { margin-top: 2px; }
+  #stats { display: grid; gap: 10px; }
+  #stats:empty { display: none; }
+  .empty { text-align: center; color: var(--muted); padding: 16px 8px; }
+  .empty .i { width: 26px; height: 26px; color: var(--gray); margin-bottom: 4px; }
+  .mini { display: flex; align-items: center; gap: 8px; }
+  .mini .name { flex: 1; max-width: none; }
+  .mini b { font-size: 13px; }
+  h4 { margin: 2px 2px -2px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+</style>
+<header>
+  <img src="icons/icon48.png" alt="">
+  <div><div class="t">Fast Video Loading</div><div class="v" id="ver"></div></div>
+  <button id="gear" title="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<main>
+  <section class="card">
+    <div class="site">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+      <div id="site">…</div>
+      <label class="switch" id="switchBox" hidden title="Fast loading on this site"><input type="checkbox" id="toggle"><span></span></label>
+    </div>
+    <div id="note"></div>
+    <div id="totals" hidden></div>
+  </section>
+  <div id="stats"></div>
+</main>
+<script src="popup.js"></script>

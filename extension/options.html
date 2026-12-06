@@ -1,0 +1,121 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Fast Video Loading – Settings</title>
+<style>
+  :root {
+    --bg: #f4f5fa; --card: #ffffff; --text: #1d2133; --muted: #6b7185; --line: #e4e6ef;
+    --indigo: #6366f1; --cyan: #06b6d4; --green: #10b981; --red: #ef4444; --track: #e7e9f2;
+    --grad: linear-gradient(135deg, var(--indigo), var(--cyan));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1120; --card: #171b2e; --text: #e7e9f3; --muted: #959bb2; --line: #262b42; --track: #262b42; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 18px max(20px, calc(50% - 340px)); background: var(--grad); color: #fff; }
+  header img { width: 36px; height: 36px; border-radius: 9px; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 650; }
+  main { max-width: 680px; margin: 0 auto; padding: 18px 20px 40px; display: grid; gap: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  h2 { margin: 0 0 10px; font-size: 15px; }
+  .row { display: grid; grid-template-columns: 1fr 150px; gap: 4px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row label { font-weight: 550; }
+  .row .help { grid-column: 1; color: var(--muted); font-size: 12px; }
+  .row input, .row select { grid-row: 1 / span 2; grid-column: 2; width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+  .row input[type=checkbox] { width: 20px; height: 20px; justify-self: end; }
+  button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--indigo); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .line { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .line .muted { flex: 1; }
+  #saved { color: var(--green); font-size: 12px; opacity: 0; transition: opacity .3s; }
+  #saved.show { opacity: 1; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; white-space: pre-wrap; word-break: break-all; font-size: 12px; user-select: all; }
+  .ok { color: var(--green); }
+  .bad { color: var(--red); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 4px; border-top: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 550; font-size: 12px; border-top: 0; }
+  td.n, th.n { text-align: right; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; }
+</style>
+<header>
+  <img src="icons/icon48.png" alt="">
+  <h1>Fast Video Loading – Settings</h1>
+</header>
+<main>
+  <section>
+    <h2>Loading <span id="saved">Saved</span></h2>
+    <div class="row">
+      <label for="conns">Connections per server</label>
+      <select id="conns">
+        <option value="0">Automatic</option>
+      </select>
+      <div class="help">Automatic: 6 for HTTP/1.1 servers (the browser's limit), and for HTTP/2 and 3 servers 8 to 16, as many as keep raising the speed.</div>
+    </div>
+    <div class="row">
+      <label for="quality">Streams (HLS, DASH)</label>
+      <select id="quality">
+        <option value="smooth">Smooth: avoid stalls</option>
+        <option value="high">Highest quality</option>
+      </select>
+      <div class="help">Smooth: parts are handed to the player at about the pace they really loaded, so the quality it picks keeps playing. Highest quality: parts are handed over at once, so the player picks its best quality, which may stall on a slow connection.</div>
+    </div>
+    <div class="row">
+      <label for="aheadSec">Load ahead (seconds of video)</label>
+      <input id="aheadSec" type="number" min="10" max="3600" step="10">
+      <div class="help">How far ahead of the play position to download, measured in playing time.</div>
+    </div>
+    <div class="row">
+      <label for="memoryMB">Memory per video (MB)</label>
+      <input id="memoryMB" type="number" min="32" max="2048" step="16">
+      <div class="help">Downloaded data kept in memory for each video. It also limits how far ahead is loaded.</div>
+    </div>
+    <div class="row">
+      <label for="cutoff">Skip videos up to (seconds)</label>
+      <input id="cutoff" type="number" min="0" max="600" step="5">
+      <div class="help">On sites you turned on, shorter videos (ads, previews) are left to the page's player.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Disk cache</h2>
+    <div class="row">
+      <label for="diskMB">Disk cache size (MB)</label>
+      <input id="diskMB" type="number" min="0" max="65536" step="256">
+      <div class="help">Downloaded parts are kept on disk, so seeking back or opening the video again loads nothing twice. The least recently watched videos are removed first. 0 turns it off. "Load whole video" in the popup needs room for the whole file.</div>
+    </div>
+    <div class="line"><span class="muted" id="disk">…</span><button id="clearDisk">Clear disk cache</button></div>
+  </section>
+
+  <section id="helperSection">
+    <h2>Helper app</h2>
+    <div class="row">
+      <label for="helper">Use the helper app</label>
+      <input id="helper" type="checkbox">
+      <div class="help">Browsers open at most 6 connections to an HTTP/1.1 server (many video hosts are). The helper (stproxy.py, on this computer) is not held to that: it loads each request over several connections. The extension starts it when needed.</div>
+    </div>
+    <div id="helperBox" hidden>
+      <p class="muted">One-time setup: install Python 3, then run this in PowerShell from the extension's parent folder (it registers the helper for Chrome, Edge and Brave):</p>
+      <pre id="install"></pre>
+      <div class="line"><span class="muted" id="helperState">…</span><button id="helperCheck">Check again</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Shortcut</h2>
+    <p class="muted" style="margin:0"><span id="shortcut"></span> turns fast loading on or off for the current site. Right-clicking a page does too ("Fast video loading on this site"). Change the shortcut on the browser's extension shortcuts page (<span id="shortcutsPage"></span>).</p>
+  </section>
+
+  <section>
+    <h2>Per site</h2>
+    <table>
+      <thead><tr><th>Site</th><th class="n">Videos</th><th class="n">Loaded</th><th class="n">Waiting saved</th><th>Last</th></tr></thead>
+      <tbody id="totals"></tbody>
+    </table>
+    <div class="line"><span class="muted">"Waiting saved" estimates how much longer one connection would have taken.</span><button id="resetTotals">Reset</button></div>
+  </section>
+</main>
+<script src="options.js"></script>

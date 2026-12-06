@@ -1,0 +1,11 @@
+# local backup copies
+backup-1.2/
+# made by build-store.py
+store/build/
+# made by helper/install.ps1 (paths of this computer)
+helper/host.bat
+helper/com.fastvideo.helper.json
+__pycache__/
+*.pyc
+.claude/
+*.log

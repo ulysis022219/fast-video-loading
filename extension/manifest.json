@@ -1,0 +1,101 @@
+{
+  "manifest_version": 3,
+  "name": "Fast Video Loading",
+  "version": "1.4",
+  "description": "Loads slow video files over several parallel connections so they buffer faster. Always on for Streamtape; other sites only when you turn them on from the toolbar button.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Fast Video Loading",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "sw.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "toggle-site": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Turn fast video loading on or off for the current site"
+    }
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab",
+    "declarativeNetRequestWithHostAccess",
+    "contextMenus"
+  ],
+  "optional_permissions": [
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "*://streamtape.com/*",
+    "*://*.streamtape.com/*",
+    "*://streamtape.to/*",
+    "*://streamtape.net/*",
+    "*://streamtape.xyz/*",
+    "*://streamtape.cc/*",
+    "*://streamtape.site/*",
+    "*://strtape.cloud/*",
+    "*://strtape.tech/*",
+    "*://streamta.pe/*",
+    "*://strcloud.link/*",
+    "*://scloud.online/*",
+    "*://stape.fun/*",
+    "*://shavetape.cash/*",
+    "*://*.tapecontent.net/*",
+    "http://127.0.0.1:8765/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://streamtape.com/*",
+        "*://*.streamtape.com/*",
+        "*://streamtape.to/*",
+        "*://streamtape.net/*",
+        "*://streamtape.xyz/*",
+        "*://streamtape.cc/*",
+        "*://streamtape.site/*",
+        "*://strtape.cloud/*",
+        "*://strtape.tech/*",
+        "*://streamta.pe/*",
+        "*://strcloud.link/*",
+        "*://scloud.online/*",
+        "*://stape.fun/*",
+        "*://shavetape.cash/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "player.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}
